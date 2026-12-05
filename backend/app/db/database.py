@@ -66,3 +66,19 @@ def init_db() -> None:
     """Create all database tables if they do not exist."""
     import app.db.models  # noqa: F401
     Base.metadata.create_all(bind=engine)
+
+    # Exposed public-schema tables are never read directly by browser roles.
+    # The FastAPI service connects with the database owner role and continues
+    # to serve the app's existing API routes.
+    if engine.dialect.name == "postgresql":
+        quote = engine.dialect.identifier_preparer.quote
+        with engine.begin() as connection:
+            for table_name in Base.metadata.tables:
+                table = quote(table_name)
+                connection.exec_driver_sql(
+                    f"ALTER TABLE public.{table} ENABLE ROW LEVEL SECURITY"
+                )
+                connection.exec_driver_sql(
+                    f"REVOKE ALL PRIVILEGES ON TABLE public.{table} "
+                    "FROM PUBLIC, anon, authenticated"
+                )
