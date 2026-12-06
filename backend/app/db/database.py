@@ -11,12 +11,18 @@ from app.config import settings
 
 
 class Base(DeclarativeBase):
-    """Declarative base for all SmokeTrace AI SQLAlchemy models."""
+    """Declarative base for all SmokeTrace AI tables."""
 
 
 _db_url = settings.DATABASE_URL
 if _db_url.startswith("postgres://"):
-    _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+    _db_url = _db_url.replace("postgres://", "postgresql+psycopg2://", 1)
+elif _db_url.startswith("postgresql+psycopg://"):
+    _db_url = _db_url.replace(
+        "postgresql+psycopg://", "postgresql+psycopg2://", 1
+    )
+elif _db_url.startswith("postgresql://"):
+    _db_url = _db_url.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 connect_args = {"check_same_thread": False} if _db_url.startswith("sqlite") else {}
 engine = create_engine(
@@ -40,7 +46,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, futu
 
 
 def get_db() -> Generator[Session, None, None]:
-    """FastAPI dependency yielding a SQLAlchemy session."""
+    """FastAPI dependency yielding a database session."""
     db = SessionLocal()
     try:
         yield db
