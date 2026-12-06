@@ -18,12 +18,13 @@ def health_check(db: Session = Depends(get_db)):
     """Return service health, synthetic mode disclosure, and DB connectivity."""
     sensor_count = db.query(SyntheticSensor).count()
     sim = db.query(SimulationState).filter(SimulationState.id == 1).first()
+    database_dialect = db.get_bind().dialect.name
     return {
         "status": "healthy",
         "environment": settings.APP_ENV,
         "disclosure": settings.DEMO_DISCLOSURE,
         "external_apis_enabled": False,
-        "database": "sqlite_connected",
+        "database": f"{database_dialect}_connected",
         "sensors_registered": sensor_count,
         "simulation_status": sim.status if sim else "uninitialized",
         "timestamp": datetime.now(timezone.utc).isoformat(),
