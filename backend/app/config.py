@@ -6,13 +6,18 @@ All coordinates belong to the fictional Nova City synthetic coordinate space.
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 BACKEND_DIR = ROOT_DIR / "backend"
-DATA_DIR = BACKEND_DIR / "data"
+DATA_DIR = (
+    Path("/tmp/smoketrace-data")
+    if os.getenv("VERCEL") == "1"
+    else BACKEND_DIR / "data"
+)
 FRONTEND_DIST_DIR = ROOT_DIR / "frontend" / "dist"
 
 
@@ -69,15 +74,6 @@ class Settings(BaseSettings):
     MAP_CENTER_LON: float = 82.00
     FULL_SCORE_DISTANCE_KM: float = 5.0
     ZERO_SCORE_DISTANCE_KM: float = 40.0
-
-    # Severity thresholds (Level 1 Normal, 2 Elevated, 3 High, 4 Critical)
-    PM25_ELEVATED: float = 35.0
-    PM25_HIGH: float = 75.0
-    PM25_CRITICAL: float = 150.0
-
-    PM10_ELEVATED: float = 60.0
-    PM10_HIGH: float = 150.0
-    PM10_CRITICAL: float = 250.0
 
     # Notification proximity & cooldown
     DEFAULT_ALERT_RADIUS_KM: float = 3.0
